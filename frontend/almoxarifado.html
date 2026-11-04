@@ -1,0 +1,736 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital São João - Almoxarifado</title>
+
+    <style>
+        :root {
+            --primary: #14b8a6;
+            --primary-dark: #0f766e;
+            --background: #f0fdfa;
+            --surface: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #d1d5db;
+            --purple: #8b5cf6;
+            --green: #16a34a;
+            --orange: #f59e0b;
+            --red: #dc2626;
+            --shadow: 0 5px 20px rgba(15, 118, 110, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #dbeafe, #ecfeff, #dcfce7);
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            width: 100%;
+            min-height: 85px;
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 5%;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+            border-bottom: 3px solid var(--primary);
+            gap: 20px;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-icon {
+            width: 52px;
+            height: 52px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #ccfbf1;
+            border-radius: 14px;
+            font-size: 27px;
+        }
+
+        .nav-brand h1 {
+            font-size: 21px;
+            color: var(--primary-dark);
+            text-transform: uppercase;
+            font-weight: 800;
+        }
+
+        .nav-brand span {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-pill {
+            background: #ccfbf1;
+            color: var(--primary-dark);
+            padding: 10px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .btn-nav {
+            text-decoration: none;
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .btn-nav:hover {
+            background: #fecaca;
+            transform: translateY(-2px);
+        }
+
+        /* CONTAINER */
+
+        .container {
+            width: 90%;
+            max-width: 1400px;
+            margin: 35px auto;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h2 {
+            font-size: 27px;
+            color: var(--primary-dark);
+            margin-bottom: 7px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* ALERTA */
+
+        .alerta-estoque {
+            display: none;
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            border-left: 5px solid var(--orange);
+            color: #9a3412;
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        /* ESTATÍSTICAS */
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid rgba(20, 184, 166, 0.12);
+            border-radius: 16px;
+            padding: 22px;
+            display: flex;
+            align-items: center;
+            gap: 17px;
+            box-shadow: var(--shadow);
+            transition: 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-icon {
+            width: 53px;
+            height: 53px;
+            min-width: 53px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            font-size: 24px;
+        }
+
+        .purple {
+            background: #ede9fe;
+        }
+
+        .green {
+            background: #dcfce7;
+        }
+
+        .orange {
+            background: #ffedd5;
+        }
+
+        .red {
+            background: #fee2e2;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* ÁREA PRINCIPAL */
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.5fr);
+            gap: 25px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 18px;
+            border: 1px solid rgba(20, 184, 166, 0.12);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 22px 25px;
+            border-bottom: 1px solid #e5e7eb;
+            background: #ffffff;
+        }
+
+        .card-header h2 {
+            color: var(--primary-dark);
+            font-size: 19px;
+            text-transform: capitalize;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        /* ABAS */
+
+        .entrada-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: #f1f5f9;
+            padding: 5px;
+            border-radius: 12px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 12px 10px;
+            border-radius: 9px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary-dark);
+        }
+
+        .tab-btn.active {
+            background: var(--surface);
+            color: var(--primary-dark);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        /* FORMULÁRIO */
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .form-group small {
+            color: var(--muted);
+            font-weight: normal;
+        }
+
+        .form-control {
+            width: 100%;
+            height: 46px;
+            padding: 0 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #f8fafc;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
+        }
+
+        .form-control::placeholder {
+            color: #9ca3af;
+        }
+
+        /* BOTÕES */
+
+        .btn-full {
+            width: 100%;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-purple {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 12px rgba(20, 184, 166, 0.2);
+        }
+
+        .btn-purple:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 18px rgba(20, 184, 166, 0.25);
+        }
+
+        .btn-purple:active {
+            transform: scale(0.98);
+        }
+
+        /* PAINÉIS */
+
+        .painel-oculto {
+            display: none;
+        }
+
+        .painel-info {
+            background: #f0fdfa;
+            border: 1px solid #ccfbf1;
+            padding: 15px;
+            border-radius: 10px;
+            color: var(--primary-dark);
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        /* RESPONSIVIDADE */
+
+        @media (max-width: 1000px) {
+            .stats-bar {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 18px 5%;
+            }
+
+            .nav-brand h1 {
+                font-size: 16px;
+            }
+
+            .nav-user {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .container {
+                width: 92%;
+                margin: 25px auto;
+            }
+
+            .stats-bar {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 14px;
+                gap: 10px;
+            }
+
+            .stat-icon {
+                width: 40px;
+                height: 40px;
+                min-width: 40px;
+                font-size: 19px;
+            }
+
+            .stat-value {
+                font-size: 22px;
+            }
+
+            .stat-label {
+                font-size: 10px;
+            }
+
+            .card-body {
+                padding: 18px;
+            }
+
+            .entrada-tabs {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .stats-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+
+        <div class="nav-brand">
+            <div class="logo-icon">📦</div>
+
+            <div>
+                <h1>Hospital São João - Almoxarifado</h1>
+                <span>Gestão de entrada e controle de estoque</span>
+            </div>
+        </div>
+
+        <div class="nav-user">
+            <span class="user-pill" id="nomeUsuario">
+                📦 Almoxarifado
+            </span>
+
+            <a href="index.html" class="btn-nav">
+                🚪 Sair
+            </a>
+        </div>
+
+    </header>
+
+    <main class="container">
+
+        <div class="page-heading">
+            <h2>Painel do Almoxarifado</h2>
+            <p>Gerencie a entrada e acompanhe os níveis de estoque dos medicamentos.</p>
+        </div>
+
+        <!-- ALERTA DE ESTOQUE -->
+        <div class="alerta-estoque" id="alertaEstoque">
+            ⚠️ <strong>Atenção:</strong>
+            <span id="alertaTexto"></span>
+        </div>
+
+        <!-- ESTATÍSTICAS -->
+        <section class="stats-bar">
+
+            <div class="stat-card">
+                <div class="stat-icon purple">📦</div>
+
+                <div>
+                    <div class="stat-value" id="statItens">-</div>
+                    <div class="stat-label">Tipos cadastrados</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">🟢</div>
+
+                <div>
+                    <div class="stat-value" id="statOk">-</div>
+                    <div class="stat-label">Estoque normal</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">⚠️</div>
+
+                <div>
+                    <div class="stat-value" id="statBaixo">-</div>
+                    <div class="stat-label">Estoque baixo (menos de 10)</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon red">🚫</div>
+
+                <div>
+                    <div class="stat-value" id="statZerado">-</div>
+                    <div class="stat-label">Zerado / Esgotado</div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ÁREA PRINCIPAL -->
+        <section class="main-grid">
+
+            <!-- COLUNA ESQUERDA: ENTRADA -->
+            <div class="card">
+
+                <div class="card-header">
+                    <h2>📥 Entrada de medicamentos</h2>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="entrada-tabs">
+
+                        <button
+                            class="tab-btn active"
+                            id="tabNovo"
+                            type="button"
+                            onclick="setTab('novo')"
+                        >
+                            Novo medicamento
+                        </button>
+
+                        <button
+                            class="tab-btn"
+                            id="tabRepor"
+                            type="button"
+                            onclick="setTab('repor')"
+                        >
+                            Repor existente
+                        </button>
+
+                    </div>
+
+                    <!-- CADASTRAR NOVO -->
+                    <div id="painelNovo">
+
+                        <div class="painel-info">
+                            📋 Cadastre um novo medicamento e informe a quantidade inicial disponível no estoque.
+                        </div>
+
+                        <div class="form-group">
+                            <label for="emNome">Nome do medicamento</label>
+
+                            <input
+                                type="text"
+                                id="emNome"
+                                class="form-control"
+                                placeholder="Ex: Paracetamol 750mg"
+                                autocomplete="off"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="emQtd">
+                                Quantidade
+                                <small>(unidades a adicionar)</small>
+                            </label>
+
+                            <input
+                                type="number"
+                                id="emQtd"
+                                class="form-control"
+                                value="10"
+                                min="1"
+                                step="1"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="emUnidade">Tipo de unidade</label>
+
+                            <select id="emUnidade" class="form-control">
+                                <option value="comprimidos">Comprimidos</option>
+                                <option value="cápsulas">Cápsulas</option>
+                                <option value="frascos">Frascos</option>
+                                <option value="ampolas">Ampolas</option>
+                                <option value="sachês">Sachês</option>
+                                <option value="unidades">Unidades</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="emCategoria">Categoria farmacológica</label>
+
+                            <select id="emCategoria" class="form-control">
+                                <option value="analgesico/antipiretico">Analgésico / Antipirético</option>
+                                <option value="antibiotico">Antibiótico</option>
+                                <option value="anti-inflamatorio">Anti-inflamatório</option>
+                                <option value="antialergico">Antialérgico</option>
+                                <option value="protetor gastrico">Protetor gástrico</option>
+                                <option value="antiespasmodico">Antiespasmódico</option>
+                                <option value="antiemetico">Antiemético</option>
+                                <option value="solucao">Solução</option>
+                                <option value="vitaminas/suplemento">Vitaminas / Suplemento</option>
+                                <option value="geral">Geral</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <!-- REPOSIÇÃO -->
+                    <div id="painelRepor" class="painel-oculto">
+
+                        <div class="painel-info">
+                            📦 Selecione um medicamento já cadastrado e informe a quantidade recebida para adicionar ao estoque.
+                        </div>
+
+                        <div class="form-group">
+                            <label for="emMedicamentoExistente">Medicamento</label>
+
+                            <select
+                                id="emMedicamentoExistente"
+                                class="form-control"
+                            >
+                                <option value="">Selecione um medicamento</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="emQtdRepor">Quantidade recebida</label>
+
+                            <input
+                                type="number"
+                                id="emQtdRepor"
+                                class="form-control"
+                                min="1"
+                                step="1"
+                                placeholder="Ex: 50"
+                            >
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="btn-full btn-purple"
+                        type="button"
+                        onclick="darEntrada()"
+                    >
+                        Registrar entrada no estoque
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- ESPAÇO PARA FUTURA LISTAGEM -->
+            <div class="card">
+
+                <div class="card-header">
+                    <h2>📊 Controle de estoque</h2>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="painel-info">
+                        Os indicadores acima apresentam o resumo do estoque. A listagem detalhada dos medicamentos poderá ser integrada nesta área.
+                    </div>
+
+                    <p style="color: #6b7280; font-size: 14px; line-height: 1.6;">
+                        Utilize o formulário ao lado para cadastrar medicamentos ou registrar novas entradas.
+                        A quantidade em estoque deve ser conferida e atualizada pelo sistema.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        // Alterna entre cadastro e reposição.
+        // A função de entrada e a integração com o backend ainda precisam ser implementadas.
+
+        function setTab(tab) {
+
+            const painelNovo = document.getElementById("painelNovo");
+            const painelRepor = document.getElementById("painelRepor");
+
+            const tabNovo = document.getElementById("tabNovo");
+            const tabRepor = document.getElementById("tabRepor");
+
+            if (tab === "novo") {
+
+                painelNovo.classList.remove("painel-oculto");
+                painelRepor.classList.add("painel-oculto");
+
+                tabNovo.classList.add("active");
+                tabRepor.classList.remove("active");
+
+            } else {
+
+                painelNovo.classList.add("painel-oculto");
+                painelRepor.classList.remove("painel-oculto");
+
+                tabNovo.classList.remove("active");
+                tabRepor.classList.add("active");
+
+            }
+        }
+
+        function darEntrada() {
+            alert("A função de registrar entrada ainda precisa ser conectada ao backend.");
+        }
+    </script>
+
+</body>
+</html>
