@@ -3,203 +3,75 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sistema Hospitalar</title>
-
-<style>
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:Arial, Helvetica, sans-serif;
-}
-
-body{
-    min-height:100vh;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    background:linear-gradient(135deg,#dbeafe,#ecfeff,#dcfce7);
-}
-
-.container{
-    width:100%;
-    max-width:430px;
-    background:#fff;
-    padding:40px;
-    border-radius:20px;
-    box-shadow:0 15px 35px rgba(0,0,0,.15);
-    border:1px solid #ddd;
-}
-
-/* Logo */
-.logo{
-    display:flex;
-    justify-content:center;
-    margin-bottom:15px;
-}
-
-.logo img{
-    width:120px;
-    height:120px;
-    object-fit:contain;
-    border-radius:50%;
-    background:#fff;
-    border:4px solid #14b8a6;
-    padding:8px;
-    box-shadow:0 5px 15px rgba(0,0,0,.15);
-}
-
-/* Títulos */
-h1{
-    text-align:center;
-    color:#0f766e;
-    font-size:28px;
-    margin-bottom:5px;
-}
-
-.subtitulo{
-    text-align:center;
-    color:#6b7280;
-    margin-bottom:30px;
-    font-size:15px;
-}
-
-/* Inputs */
-input{
-    width:100%;
-    height:50px;
-    margin-bottom:18px;
-    padding:0 15px;
-    border:1px solid #d1d5db;
-    border-radius:10px;
-    background:#f8fafc;
-    font-size:15px;
-    transition:.3s;
-}
-
-input:focus{
-    outline:none;
-    border-color:#14b8a6;
-    background:#fff;
-    box-shadow:0 0 0 4px rgba(20,184,166,.15);
-}
-
-/* Botão */
-button{
-    width:100%;
-    height:52px;
-    border:none;
-    border-radius:10px;
-    background:linear-gradient(135deg,#14b8a6,#0f766e);
-    color:#fff;
-    font-size:17px;
-    font-weight:bold;
-    cursor:pointer;
-    transition:.3s;
-}
-
-button:hover{
-    transform:translateY(-2px);
-    box-shadow:0 10px 20px rgba(15,118,110,.3);
-}
-
-button:active{
-    transform:scale(.98);
-}
-
-.rodape{
-    margin-top:25px;
-    text-align:center;
-    color:#9ca3af;
-    font-size:13px;
-}
-
-@media(max-width:480px){
-    .container{
-        margin:20px;
-        padding:30px 25px;
-    }
-
-    .logo img{
-        width:100px;
-        height:100px;
-    }
-}
-</style>
-
+<title>Entrar — Hospital São Lucas</title>
+<link rel="icon" href="img/logo.jpg">
+<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/app.css">
 </head>
-<body>
-
-<div class="container">
-
-    <div class="logo">
-        <!-- Troque pela logo do hospital -->
-        <img src="/recalque.jpg" alt="Logo do Hospital">
-    </div>
-
+<body data-pagina="login">
+<main class="login-wrap">
+  <form class="login-card" id="form" novalidate>
+    <img class="logo" src="img/logo.jpg" alt="Logo do Hospital São Lucas">
     <h1>Hospital São Lucas</h1>
-    <p class="subtitulo">Sistema de Gestão Hospitalar</p>
+    <p class="sub">Sistema de Gestão Hospitalar</p>
 
-    <input
-        id="usuario"
-        type="text"
-        placeholder="Usuário">
+    <div class="erro" id="erro" role="alert"></div>
 
-    <input
-        id="senha"
-        type="password"
-        placeholder="Senha">
-
-    <button onclick="login()">Entrar</button>
-
-    <div class="rodape">
-        © 2026 Hospital São Lucas
+    <div class="field">
+      <label for="usuario">Usuário</label>
+      <input id="usuario" autocomplete="username" autofocus required>
+    </div>
+    <div class="field">
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" autocomplete="current-password" required>
     </div>
 
-</div>
+    <button class="btn btn-block" id="entrar" type="submit">Entrar</button>
+    <div class="rodape">© 2026 Hospital São Lucas</div>
+  </form>
+</main>
 
+<script src="js/app.js"></script>
 <script>
-function login(){
+  // Quem já está logado vai direto para o seu setor
+  const atual = App.usuario();
+  if (atual) App.entrar(atual);
 
-    fetch("http://localhost:3000/login",{
-        method:"POST",
-        headers:{
-            "Content-Type":"application/json"
-        },
-        body:JSON.stringify({
-            usuario:document.getElementById("usuario").value,
-            senha:document.getElementById("senha").value
-        })
-    })
-    .then(res=>res.json())
-    .then(data=>{
-
-        if(data.tipo==="triagem"){
-            location.href="triagem.html";
-        }
-        else if(data.tipo==="medico"){
-            location.href="medico.html";
-        }
-        else if(data.tipo==="atendimento"){
-            location.href="atendimento.html";
-        }
-        else{
-            alert("Usuário ou senha inválidos!");
-        }
-
-    })
-    .catch(()=>{
-        alert("Erro ao conectar com o servidor.");
-    });
-
-}
-window.addEventListener("keydown", function(e){
-    if (e.ctrlKey && e.altKey && (e.key === "a" || e.key === "A")){
-        e.preventDefault();
-        window.location.href = "admin.html"
+  // Atalho: Ctrl + Alt + A abre o cadastro de usuários
+  window.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.altKey && e.key.toLowerCase() === "a") {
+      e.preventDefault();
+      location.href = "admin.html";
     }
-})
-</script>
+  });
 
+  const erro = document.getElementById("erro");
+  const botao = document.getElementById("entrar");
+
+  document.getElementById("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    erro.classList.remove("visivel");
+    botao.disabled = true;
+    botao.textContent = "Entrando...";
+    try {
+      const r = await fetch("/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          usuario: document.getElementById("usuario").value,
+          senha: document.getElementById("senha").value
+        })
+      });
+      const dados = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(dados.erro || "Usuário ou senha inválidos.");
+      App.entrar(dados);
+    } catch (err) {
+      erro.textContent = err instanceof TypeError ? "Não foi possível conectar ao servidor." : err.message;
+      erro.classList.add("visivel");
+      botao.disabled = false;
+      botao.textContent = "Entrar";
+    }
+  });
+</script>
 </body>
 </html>

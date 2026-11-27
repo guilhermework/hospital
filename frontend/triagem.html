@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -376,9 +375,11 @@
             }
         }
     </style>
+<link rel="stylesheet" href="css/shell.css">
+<script src="js/app.js" defer></script>
 </head>
 
-<body>
+<body data-pagina="triagem">
 
 <div class="container">
 
@@ -389,7 +390,7 @@
 
         <button
             class="btn-abrir-tv"
-            onclick="window.open('tv.html', '_blank')"
+            onclick="window.open('tv.html', '_blank', 'noopener')"
         >
             📺 Abrir tela da TV
         </button>
@@ -577,7 +578,7 @@
         try {
 
             const resposta = await fetch(
-                "http://localhost:3000/triagem",
+                "/triagem",
                 {
                     method: "POST",
                     headers: {
@@ -638,9 +639,7 @@
 
         try {
 
-            const resposta = await fetch(
-                "http://localhost:3000/pacientes"
-            );
+            const resposta = await fetch("/pacientes");
 
             if (!resposta.ok) {
                 throw new Error("Erro ao buscar pacientes.");
@@ -673,6 +672,12 @@
 
                 const item = document.createElement("div");
                 item.className = "fila-item";
+                item.style.cursor = "pointer";
+                item.title = "Clique para selecionar este paciente na triagem";
+
+                item.onclick = function () {
+                    selecionarPaciente(p);
+                };
 
                 const dados = document.createElement("div");
 
@@ -693,7 +698,8 @@
                 botao.className = "btn-tv";
                 botao.textContent = "📺 Chamar na TV";
 
-                botao.onclick = function () {
+                botao.onclick = function (evento) {
+                    evento.stopPropagation();
                     chamarNaTV(p.nome);
                 };
 
@@ -719,6 +725,14 @@
     }
 
 
+    // SELECIONAR PACIENTE DA FILA PARA PREENCHER A TRIAGEM
+
+    function selecionarPaciente(paciente) {
+        document.getElementById("nome").value = paciente.nome || "";
+        document.getElementById("sintoma").focus();
+    }
+
+
     // CHAMAR PACIENTE NA TV
 
     async function chamarNaTV(nome) {
@@ -731,7 +745,7 @@
         try {
 
             const resposta = await fetch(
-                "http://localhost:3000/tv/chamar",
+                "/tv/chamar",
                 {
                     method: "POST",
                     headers: {

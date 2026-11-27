@@ -1,151 +1,62 @@
 <!DOCTYPE html>
-<html>
-<head><link rel="stylesheet" href="style.css"></head>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atendimento — Hospital São Lucas</title>
+<link rel="icon" href="img/logo.jpg">
+<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-pagina="atendimento">
+<main class="page" style="max-width:560px">
+  <div class="page-head">
+    <h1>Atendimento</h1>
+    <p>Cadastre o paciente para encaminhá-lo à triagem.</p>
+  </div>
 
-<body>
-  <style>* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+  <form class="card" id="form" novalidate>
+    <div class="field"><label for="nome">Nome completo</label><input id="nome" autocomplete="off" required></div>
+    <div class="field"><label for="cpf">CPF</label><input id="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off"></div>
+    <div class="field">
+      <label for="tipo">Tipo de atendimento</label>
+      <select id="tipo"><option>Particular</option><option>Convenio</option></select>
+    </div>
+    <button class="btn btn-block" id="salvar" type="submit">Cadastrar e enviar para triagem</button>
+  </form>
+</main>
 
-body {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  font-family: Arial, Helvetica, sans-serif;
-  color: #1f2937;
-  background: linear-gradient(135deg, #e0f2fe, #ecfdf5);
-}
-
-.container {
-  width: 100%;
-  max-width: 430px;
-  padding: 36px;
-  background-color: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 18px;
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
-}
-
-h2 {
-  margin-bottom: 28px;
-  color: #0f766e;
-  font-size: 28px;
-  text-align: center;
-}
-
-input,
-select {
-  width: 100%;
-  height: 48px;
-  margin-bottom: 16px;
-  padding: 0 14px;
-  font-size: 15px;
-  color: #1f2937;
-  background-color: #f9fafb;
-  border: 1px solid #d1d5db;
-  border-radius: 10px;
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-input::placeholder {
-  color: #9ca3af;
-}
-
-input:focus,
-select:focus {
-  background-color: #ffffff;
-  border-color: #14b8a6;
-  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
-}
-
-input[type="file"] {
-  height: auto;
-  padding: 8px;
-  cursor: pointer;
-}
-
-input[type="file"]::file-selector-button {
-  margin-right: 12px;
-  padding: 9px 14px;
-  color: #0f766e;
-  font-weight: 600;
-  background-color: #ccfbf1;
-  border: 0;
-  border-radius: 7px;
-  cursor: pointer;
-}
-
-input[type="file"]::file-selector-button:hover {
-  background-color: #99f6e4;
-}
-
-button {
-  width: 100%;
-  height: 50px;
-  margin-top: 6px;
-  color: #ffffff;
-  font-size: 16px;
-  font-weight: 700;
-  background: linear-gradient(135deg, #14b8a6, #0f766e);
-  border: 0;
-  border-radius: 10px;
-  cursor: pointer;
-  box-shadow: 0 6px 14px rgba(15, 118, 110, 0.25);
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 9px 18px rgba(15, 118, 110, 0.3);
-}
-
-button:active {
-  transform: translateY(0);
-}
-
-@media (max-width: 480px) {
-  body {
-    padding: 16px;
-  }
-
-  .container {
-    padding: 26px 20px;
-  }
-}
-</style>
-<div class="container">
-<h2>Atendimento</h2>
-<input id="nome" placeholder="Nome">
-<input id="cpf" placeholder="CPF">
-
-<select id="tipo">
-  <option>Convenio</option>
-  <option>Particular</option>
-</select>
-
-<input type="file" id="foto">
-
-<button onclick="cadastrar()">Cadastrar</button>
-</div>
-
+<script src="js/app.js"></script>
 <script>
-function cadastrar(){
- fetch("http://localhost:3000/atendimento",{
-  method:"POST",
-  headers:{"Content-Type":"application/json"},
-  body: JSON.stringify({
-    nome: nome.value,
-    cpf: cpf.value,
-    tipo: tipo.value
-  })
- });
- alert("Paciente enviado para triagem");
-}
+  const cpf = document.getElementById("cpf");
+  cpf.addEventListener("input", () => {
+    const d = cpf.value.replace(/\D/g, "").slice(0, 11);
+    cpf.value = d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+  });
+
+  document.getElementById("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nome = document.getElementById("nome").value.trim();
+    if (!nome) return alert("⚠️ Informe o nome do paciente.");
+
+    const botao = document.getElementById("salvar");
+    botao.disabled = true;
+    try {
+      const r = await fetch("/atendimento", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome, cpf: cpf.value, tipo: document.getElementById("tipo").value })
+      });
+      if (!r.ok) throw new Error();
+      alert("✅ " + nome + " foi enviado para a triagem.");
+      e.target.reset();
+      document.getElementById("nome").focus();
+    } catch {
+      alert("❌ Não foi possível cadastrar o paciente.");
+    } finally {
+      botao.disabled = false;
+    }
+  });
 </script>
 </body>
 </html>

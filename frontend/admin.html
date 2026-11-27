@@ -326,13 +326,12 @@
             }
         }
     </style>
+<link rel="stylesheet" href="css/shell.css">
+<script src="js/app.js" defer></script>
 </head>
 
-<body>
+<body data-pagina="admin" data-publica="true">
     <main class="container">
-        <a href="index.html" class="voltar">
-            Voltar para o login
-        </a>
 
         <h2>Cadastrar usuário</h2>
 
@@ -375,6 +374,8 @@
                 <option value="atendimento">Atendimento</option>
                 <option value="triagem">Triagem</option>
                 <option value="medico">Médico</option>
+                <option value="almoxarifado">Almoxarifado</option>
+                <option value="admin">Administrador</option>
             </select>
 
             <button type="submit" id="botaoCadastrar">
@@ -396,7 +397,7 @@
     </main>
 
     <script>
-        const API_URL = "http://localhost:3000/usuarios";
+        const API_URL = "/usuarios";
 
         const form = document.getElementById("formUsuario");
         const campoUsuario = document.getElementById("usuario");

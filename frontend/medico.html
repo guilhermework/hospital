@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -367,9 +366,11 @@
             }
         }
     </style>
+<link rel="stylesheet" href="css/shell.css">
+<script src="js/app.js" defer></script>
 </head>
 
-<body>
+<body data-pagina="medico">
 
 <div class="container">
 
@@ -483,12 +484,16 @@
             })
             .then(data => {
 
+                if (!Array.isArray(data)) {
+                    throw new Error("O servidor retornou uma lista de triagens inválida.");
+                }
+
                 triagensCarregadas = data;
 
                 const div = document.getElementById("triagens");
                 div.innerHTML = "";
 
-                if (!Array.isArray(data) || data.length === 0) {
+                if (data.length === 0) {
                     div.innerHTML = `
                         <div class="mensagem-vazia">
                             Nenhum paciente aguardando atendimento.
@@ -505,23 +510,29 @@
                     const titulo = document.createElement("h3");
                     titulo.textContent = t.nome || "Paciente sem nome";
 
+                    // O banco antigo pode usar "sintomas" e "temp".
+                    const sintomaTexto = t.sintoma || t.sintomas || "Não informado";
+                    const temperaturaValor = t.temperatura ?? t.temp;
+
                     const sintoma = document.createElement("p");
                     sintoma.innerHTML = "<b>Sintoma:</b> ";
-                    sintoma.appendChild(document.createTextNode(t.sintoma || "Não informado"));
+                    sintoma.appendChild(document.createTextNode(sintomaTexto));
 
                     const temperatura = document.createElement("p");
                     temperatura.innerHTML = "<b>Temperatura:</b> ";
                     temperatura.appendChild(document.createTextNode(
-                        t.temperatura != null && t.temperatura !== ""
-                            ? `${t.temperatura}°C`
+                        temperaturaValor !== null && temperaturaValor !== undefined && temperaturaValor !== ""
+                            ? `${temperaturaValor}°C`
                             : "Não informada"
                     ));
 
                     const risco = document.createElement("p");
                     const riscoSpan = document.createElement("span");
+
                     const nivel = ["vermelho", "amarelo", "verde"].includes(t.risco)
                         ? t.risco
                         : "";
+
                     riscoSpan.className = "risco " + nivel;
                     riscoSpan.textContent = t.risco || "Não classificado";
                     risco.appendChild(riscoSpan);
@@ -576,6 +587,16 @@
         if (!t) return;
 
         document.getElementById("paciente").value = t.nome || "";
+
+        fetch("/tv/chamar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                localTipo: "CONSULTÓRIO",
+                localNumero: document.getElementById("consultorio-num").value || "01",
+                paciente: t.nome
+            })
+        }).catch(() => alert("⚠️ Não foi possível chamar o paciente na TV."));
         document.getElementById("obs").value = t.observacao || "";
 
         if (t.alergia && t.alergia !== "Nenhuma") {
@@ -589,6 +610,7 @@
 
     }
 
+
     // CARREGAR MEDICAÇÕES
 
     function carregarMedicacoes() {
@@ -599,6 +621,10 @@
                 return r.json();
             })
             .then(data => {
+
+                if (!Array.isArray(data)) {
+                    throw new Error("Lista de medicações inválida.");
+                }
 
                 const select = document.getElementById("medicacao");
 
